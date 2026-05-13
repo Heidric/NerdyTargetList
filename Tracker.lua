@@ -904,6 +904,49 @@ function addon:PrunePostCombatTargets()
     end
 end
 
+function addon:IsPlayerActuallyInCombat()
+    if InCombatLockdown and InCombatLockdown() then
+        return true
+    end
+    if UnitAffectingCombat then
+        local ok, inCombat = pcall(UnitAffectingCombat, "player")
+        if ok and inCombat then
+            return true
+        end
+    end
+    return self.inCombat and true or false
+end
+
+function addon:GetTargetAuraCount(target)
+    if not target or not target.auras then
+        return 0
+    end
+    local count = 0
+    for _ in pairs(target.auras) do
+        count = count + 1
+    end
+    return count
+end
+
+function addon:ShouldRemoveUnresolvedOutOfCombatTarget(target, now, hasLiveToken, hasRaidMark, auraCount)
+    if not target or target.dead then
+        return false
+    end
+    if not target.engagedWithGroup then
+        return false
+    end
+    if hasLiveToken or hasRaidMark or auraCount > 0 then
+        return false
+    end
+    if self:IsPlayerActuallyInCombat() then
+        return false
+    end
+
+    local removeAfter = tonumber(self:GetProfile().removeOutOfCombatUnresolvedAfter) or 2.5
+    local lastUsefulUpdate = target.lastCombatSeen or target.lastLiveTokenSeen or target.unitTokenSeen or target.lastSeen or target.createdAt or now
+    return now - lastUsefulUpdate > removeAfter
+end
+
 function addon:PurgeTargets()
     local now = GetTime()
     local profile = self:GetProfile()
@@ -914,10 +957,7 @@ function addon:PurgeTargets()
             end
         end
 
-        local auraCount = 0
-        for _ in pairs(target.auras) do
-            auraCount = auraCount + 1
-        end
+        local auraCount = self:GetTargetAuraCount(target)
 
         local hasRaidMark = (tonumber(target.mark) or 0) > 0
         local hasLiveToken = self:IsLiveTokenForTarget(target)
@@ -951,9 +991,11 @@ function addon:PurgeTargets()
         local temporaryObjectLost = isTemporaryObject
             and not hasLiveToken
             and (now - (target.lastLiveTokenSeen or target.unitTokenSeen or target.lastSeen or target.createdAt or now) > temporaryObjectAfter)
+        local unresolvedOutOfCombatTarget = self:ShouldRemoveUnresolvedOutOfCombatTarget(target, now, hasLiveToken, hasRaidMark, auraCount)
 
         if target.dead and target.deadAt and now - target.deadAt > removeDeadAfter then
             self.targets[guid] = nil
+        elseif unresolvedOutOfCombatTarget then
         elseif temporaryObjectLost then
             self.targets[guid] = nil
         elseif lostCombatTarget then

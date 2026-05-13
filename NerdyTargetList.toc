@@ -2,7 +2,7 @@
 ## Title: Nerdy Target List
 ## Notes: 3.3.5 compact target, raid mark, curse and DoT list.
 ## Author: Ravenhost
-## Version: 0.2.0
+## Version: 0.2.1
 ## SavedVariables: NerdyTargetListDB
 
 Core.lua

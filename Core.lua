@@ -8,7 +8,7 @@ _G.NTL = addon
 
 addon.name = addonName or "NerdyTargetList"
 addon.displayName = "Nerdy Target List"
-addon.version = "0.2.0"
+addon.version = "0.2.1"
 addon.targets = {}
 addon.sortedTargets = {}
 addon.unitIndex = {}
