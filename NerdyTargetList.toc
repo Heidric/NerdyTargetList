@@ -1,0 +1,15 @@
+## Interface: 30300
+## Title: Nerdy Target List
+## Notes: 3.3.5 compact target, raid mark, curse and DoT list.
+## Author: Ravenhost
+## Version: 0.2.0
+## SavedVariables: NerdyTargetListDB
+
+Core.lua
+Spells.lua
+Utils.lua
+Tracker.lua
+Sorting.lua
+UI.lua
+Options.lua
+MinimapButton.lua
